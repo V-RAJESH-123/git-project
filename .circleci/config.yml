@@ -35,13 +35,13 @@ jobs:
     steps:
       - add_ssh_keys:
           fingerprints:
-            - "SHA256:9ajH+lqwmRGo1IWNb2wwtf2IDAByxh1TxNjmmINm6DM"
+            - "SHA256:sNN3fio5FY4svhq9wIB+Sgc1kSXLqw9Pg7174p1Z+B8"
       - run:
           name: Deploy to EC2
           command: |
             ssh -o StrictHostKeyChecking=no ec2-user@$EC2_IP "
               if [ ! -d /home/ec2-user/blog-app ]; then
-                git clone https://github.com/MaheshKumarBisai/Blog-app.git /home/ec2-user/blog-app
+                git clone https://github.com/V-RAJESH-123/circleci.git /home/ec2-user/blog-app
               fi &&
               cd /home/ec2-user/blog-app &&
               git pull origin main &&
