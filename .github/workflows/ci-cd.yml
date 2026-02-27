@@ -63,7 +63,7 @@ jobs:
           key: ${{ secrets.EC2_SSH_KEY }}
           script: |
             if [ ! -d /home/ec2-user/blog-app ]; then
-              git clone https://github.com/V-RAJESH-123/circleci.git /home/ec2-user/blog-app
+              git clone https://github.com/V-RAJESH-123/git-project.git /home/ec2-user/blog-app
             fi
 
             cd /home/ec2-user/blog-app
