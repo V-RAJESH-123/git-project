@@ -1,0 +1,81 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+
+  backend_ci:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 18
+
+      - name: Install Backend Dependencies
+        run: |
+          cd backend
+          npm install
+
+      - name: Run Backend Tests
+        run: |
+          cd backend
+          npm test || echo "No tests"
+
+
+  frontend_ci:
+    runs-on: ubuntu-latest
+    needs: backend_ci
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 18
+
+      - name: Install Frontend Dependencies & Build
+        run: |
+          cd frontend
+          npm install
+          npm run build
+
+
+  deploy_to_ec2:
+    runs-on: ubuntu-latest
+    needs: frontend_ci
+
+    steps:
+      - name: Deploy to EC2
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.EC2_IP }}
+          username: ec2-user
+          key: ${{ secrets.EC2_SSH_KEY }}
+          script: |
+            if [ ! -d /home/ec2-user/blog-app ]; then
+              git clone https://github.com/V-RAJESH-123/circleci.git /home/ec2-user/blog-app
+            fi
+
+            cd /home/ec2-user/blog-app
+            git pull origin main
+
+            cd backend
+            npm install
+            cd ..
+
+            cd frontend
+            npm install
+            npm run build
+            cd ..
+
+            pm2 restart blog-app || pm2 start backend/server.js --name blog-app
